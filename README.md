@@ -1,5 +1,7 @@
 # Algoritmos do laboratório: modelagem de câncer a partir do RHC/SP
 
+> **Reviewers / English readers:** start at [`REVIEWERS.md`](REVIEWERS.md), which explains the structure, data availability and what to run.
+
 Biblioteca de algoritmos de modelagem, estimação, ciência de dados e validação usados pelo grupo nos estudos com o Registro Hospitalar de Câncer do Estado de São Paulo (RHC/SP, FOSP). Todos usam a mesma versão de cada algoritmo e a aprimoram aqui, com histórico, testes e autoria.
 
 > **Nenhum dado de paciente entra neste repositório.** As tabelas do RHC/SP ficam na área de cada pesquisador e no cluster. Testes e notebooks usam dados sintéticos.
