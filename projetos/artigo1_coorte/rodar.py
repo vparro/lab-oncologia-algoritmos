@@ -21,6 +21,8 @@ ap.add_argument('--n', type=int, default=200)
 ap.add_argument('--cenario', default=None)
 ap.add_argument('--serie', type=int, default=0)
 ap.add_argument('--janela', type=int, default=None)
+ap.add_argument('--B', type=int, default=50, help='replicas do bootstrap dentro de cada serie (cobertura)')
+ap.add_argument('--partidas', type=int, default=6, help='partidas do ajuste pontual')
 ap.add_argument('--censura', default=os.environ.get('CENSURA', 'entrada'), choices=['entrada', 'ar'])
 ap.add_argument('--remissao', default=os.environ.get('REMISSAO', 'Q'), choices=['Q', 'S'])
 a = ap.parse_args()
@@ -31,7 +33,7 @@ arq_aj = os.path.join(a.saida, f'ajuste_{a.cancer}_{a.censura}{SUF}.json')
 
 if a.etapa == 'ajuste':
     K.recupera_sobrevida(dd)
-    th, c = K.estima(dd, partidas=6)
+    th, c = K.estima(dd, partidas=a.partidas)
     json.dump(dict(cancer=a.cancer, censura=a.censura, theta=th.tolist(), custo=c, nomes=K.nomes(a.censura), phi=dd.phi.tolist()), open(arq_aj, 'w'), indent=1)
 else:
     aj = json.load(open(arq_aj)); th0 = np.array(aj['theta']); dd.phi = np.array(aj.get('phi', [0, 0, 0, 0]))
@@ -41,7 +43,7 @@ else:
         K.simulacao_vies(dd, th0, n_series=a.n if a.n != 200 else 50, cenario=a.cenario, inicio=a.inicio,
                          arquivo=os.path.join(a.saida, f'vies_{a.cancer}_{a.censura}{SUF}_{a.cenario}_{a.inicio:03d}.jsonl'))
     elif a.etapa == 'cobertura':
-        K.simulacao_cobertura(dd, th0, series=[a.serie], B=50, arquivo=os.path.join(a.saida, f'cob_{a.cancer}_{a.censura}{SUF}_{a.serie:02d}.jsonl'))
+        K.simulacao_cobertura(dd, th0, series=[a.serie], B=a.B, arquivo=os.path.join(a.saida, f'cob_{a.cancer}_{a.censura}{SUF}_{a.serie:02d}.jsonl'))
     elif a.etapa == 'validacao':
         jan = (a.janela,) if a.janela else (24, 36, 60, 96, 120)
         K.validacao(dd, janelas=jan, arquivo=os.path.join(a.saida, f'val_{a.cancer}_{a.censura}{SUF}_W{a.janela or 0:03d}.jsonl'))

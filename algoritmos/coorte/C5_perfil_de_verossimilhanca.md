@@ -15,8 +15,8 @@ Fixa uma taxa numa grade e reestima as demais, para ver se os dados a determinam
 
 ## Onde está
 
-- [`coorte.py`: estima_fixo](../../projetos/artigo1_coorte/coorte.py#L193)
-- [`coorte.py`: perfil](../../projetos/artigo1_coorte/coorte.py#L209)
+- [`coorte.py`: estima_fixo](../../projetos/artigo1_coorte/coorte.py#L213)
+- [`coorte.py`: perfil](../../projetos/artigo1_coorte/coorte.py#L229)
 
 ## Validação
 

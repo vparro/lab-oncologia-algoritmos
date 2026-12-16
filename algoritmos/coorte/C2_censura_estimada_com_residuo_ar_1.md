@@ -15,7 +15,7 @@ Variante em que o modelo gera a censura (taxa constante por coorte) e prevê o r
 
 ## Onde está
 
-- [`coorte.py`: estima_phi](../../projetos/artigo1_coorte/coorte.py#L180)
+- [`coorte.py`: estima_phi](../../projetos/artigo1_coorte/coorte.py#L200)
 
 ## Validação
 

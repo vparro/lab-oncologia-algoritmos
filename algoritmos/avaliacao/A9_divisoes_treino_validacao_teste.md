@@ -15,7 +15,7 @@ Aleatória 70/15/15, temporal (coortes antes de um corte), região deixada de fo
 
 ## Onde está
 
-- [`roda.py`: divide](../../projetos/artigo2_caixacinza/codigo/roda.py#L86)
+- [`roda.py`: divide](../../projetos/artigo2_caixacinza/codigo/roda.py#L92)
 
 ## Validação
 

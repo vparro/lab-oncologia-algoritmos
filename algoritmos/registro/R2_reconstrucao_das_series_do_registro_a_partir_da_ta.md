@@ -15,7 +15,7 @@ Gera as séries mensais de óbitos (O), vivos acompanhados (V) e remissão admin
 
 ## Onde está
 
-- [`dados.py`: series_observadas](../../projetos/artigo2_caixacinza/codigo/dados.py#L150)
+- [`dados.py`: series_observadas](../../projetos/artigo2_caixacinza/codigo/dados.py#L173)
 
 ## Validação
 

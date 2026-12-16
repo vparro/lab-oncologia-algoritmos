@@ -15,7 +15,7 @@ Treina todos os cânceres num modelo, com o câncer como seletor das taxas de ba
 
 ## Onde está
 
-- [`roda.py`: GLOBAL = ](../../projetos/artigo2_caixacinza/codigo/roda.py#L57)
+- [`roda.py`: GLOBAL = ](../../projetos/artigo2_caixacinza/codigo/roda.py#L63)
 
 ## Validação
 

@@ -15,8 +15,8 @@ Embaralha hospital e tipo de hospital dentro de cada câncer antes do treino; ou
 
 ## Onde está
 
-- [`roda.py`: a.placebo > 0](../../projetos/artigo2_caixacinza/codigo/roda.py#L71)
-- [`roda.py`: ablacao ==](../../projetos/artigo2_caixacinza/codigo/roda.py#L68)
+- [`roda.py`: a.placebo > 0](../../projetos/artigo2_caixacinza/codigo/roda.py#L77)
+- [`roda.py`: ablacao ==](../../projetos/artigo2_caixacinza/codigo/roda.py#L74)
 
 ## Validação
 

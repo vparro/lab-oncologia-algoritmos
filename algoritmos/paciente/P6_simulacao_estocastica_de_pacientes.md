@@ -15,7 +15,7 @@ Sorteia trajetórias individuais com as taxas do modelo (versão estocástica de
 
 ## Onde está
 
-- [`core.py`: simula_coorte](../../projetos/artigo2_caixacinza/codigo/core.py#L133)
+- [`core.py`: simula_coorte](../../projetos/artigo2_caixacinza/codigo/core.py#L134)
 
 ## Validação
 

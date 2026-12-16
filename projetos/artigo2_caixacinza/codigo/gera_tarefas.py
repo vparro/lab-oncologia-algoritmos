@@ -51,6 +51,21 @@ for c in can:
     add('b10_estados', c, 'fase', f'--W 0.1 --espera ec --fase 1 {ANT}')
     add('b10_estados', c, 'vigilancia', f'--W 0.1 --espera ec --vigil 1 {ANT}')
     add('b10_estados', c, 'vigilancia_fase', f'--W 0.1 --espera ec --vigil 1 --fase 1 {ANT}')
+# b11: versao principal do Artigo 2 (W = 0, espera por EC, vigilancia), pedido de 19/11/2026
+for c in can:
+    add('b11_W0', c, 'vigil_W0', f'--W 0 --espera ec --vigil 1 --figuras 1 {ANT}')                  # 1 por cancer
+    for pl in range(1, 6):
+        add('b11_W0', c, f'vigil_W0_placebo{pl}', f'--W 0 --espera ec --vigil 1 --placebo {pl}')    # 5 por cancer
+    for b in range(50):
+        add('b11_W0', c, f'vigil_W0_boot{b:02d}', f'--W 0 --espera ec --vigil 1 --boot {b} {ANT}')  # 50 por cancer
+# b12 (23/11/2026): separa as duas fontes da variacao entre sementes do b2, na versao principal (W = 0, espera por EC, vigilancia).
+#   b12a: divisao fixa (semente 2026, a mesma do b11) e 10 sementes so da rede -> acaso do otimizador; a media das 10 redes e o conjunto.
+#   b12b: rede fixa (semente_rede 2026) e 10 divisoes treino/teste (sementes 3000..3009, as mesmas do b2) -> acaso da amostra de teste.
+for c in can:
+    for s in range(10):
+        add('b12_sementes', c, f'a_rede{5000+s}', f'--W 0 --espera ec --vigil 1 --semente 2026 --semente_rede {5000+s} {ANT}')
+    for s in range(10):
+        add('b12_sementes', c, f'b_div{3000+s}', f'--W 0 --espera ec --vigil 1 --semente {3000+s} --semente_rede 2026 {ANT}')
 os.makedirs(os.path.join(RAIZ, 'tarefas'), exist_ok=True)
 tot = 0
 for k, v in B.items():

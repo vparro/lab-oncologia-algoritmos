@@ -15,8 +15,8 @@ Soma as trajetórias dos pacientes no calendário, por grupo (estadiamento, ou c
 
 ## Onde está
 
-- [`roda.py`: saidas_cal](../../projetos/artigo2_caixacinza/codigo/roda.py#L119)
-- [`roda.py`: series_modelo](../../projetos/artigo2_caixacinza/codigo/roda.py#L129)
+- [`roda.py`: saidas_cal](../../projetos/artigo2_caixacinza/codigo/roda.py#L126)
+- [`roda.py`: series_modelo](../../projetos/artigo2_caixacinza/codigo/roda.py#L136)
 
 ## Validação
 
