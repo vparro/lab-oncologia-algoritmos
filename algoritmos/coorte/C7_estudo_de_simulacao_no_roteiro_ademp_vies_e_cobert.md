@@ -15,9 +15,9 @@ Gera séries com taxas conhecidas a partir do ajuste e mede viés, erro quadrát
 
 ## Onde está
 
-- [`coorte.py`: serie_sintetica](../../projetos/artigo1_coorte/coorte.py#L235)
-- [`coorte.py`: simulacao_vies](../../projetos/artigo1_coorte/coorte.py#L287)
-- [`coorte.py`: simulacao_cobertura](../../projetos/artigo1_coorte/coorte.py#L303)
+- [`coorte.py`: serie_sintetica](../../projetos/artigo1_coorte/coorte.py#L264)
+- [`coorte.py`: simulacao_vies](../../projetos/artigo1_coorte/coorte.py#L344)
+- [`coorte.py`: simulacao_cobertura](../../projetos/artigo1_coorte/coorte.py#L361)
 
 ## Validação
 
@@ -28,3 +28,4 @@ Gera séries com taxas conhecidas a partir do ajuste e mede viés, erro quadrát
 | Data | Autor | Mudança |
 |---|---|---|
 | 2026-11 | grupo (com apoio do Claude) | primeira versão catalogada |
+| 2026-12 | grupo (com apoio do Claude) | bootstrap interno da cobertura com KM centrado no modelo (B10) |

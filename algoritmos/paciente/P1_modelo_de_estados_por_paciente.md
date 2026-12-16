@@ -15,10 +15,10 @@ Cadeia de Markov de tempo discreto por paciente: espera E, doença ativa z1 a z4
 
 ## Onde está
 
-- [`core.py`: matriz_A](../../projetos/artigo2_caixacinza/codigo/core.py#L71)
-- [`core.py`: vetor_m](../../projetos/artigo2_caixacinza/codigo/core.py#L103)
-- [`core.py`: simula_xi](../../projetos/artigo2_caixacinza/codigo/core.py#L111)
-- [`core.py`: saidas_paciente](../../projetos/artigo2_caixacinza/codigo/core.py#L123)
+- [`core.py`: matriz_A](../../projetos/artigo2_caixacinza/codigo/core.py#L72)
+- [`core.py`: vetor_m](../../projetos/artigo2_caixacinza/codigo/core.py#L104)
+- [`core.py`: simula_xi](../../projetos/artigo2_caixacinza/codigo/core.py#L112)
+- [`core.py`: saidas_paciente](../../projetos/artigo2_caixacinza/codigo/core.py#L124)
 
 ## Validação
 

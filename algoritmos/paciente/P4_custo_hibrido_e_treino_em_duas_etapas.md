@@ -15,8 +15,8 @@ Etapa A: máxima verossimilhança com parada antecipada. Etapa B: verossimilhan�
 
 ## Onde está
 
-- [`roda.py`: etapa A: verossimilhanca](../../projetos/artigo2_caixacinza/codigo/roda.py#L145)
-- [`roda.py`: etapa B: custo hibrido](../../projetos/artigo2_caixacinza/codigo/roda.py#L168)
+- [`roda.py`: etapa A: verossimilhanca](../../projetos/artigo2_caixacinza/codigo/roda.py#L169)
+- [`roda.py`: etapa B: custo hibrido](../../projetos/artigo2_caixacinza/codigo/roda.py#L192)
 
 ## Validação
 

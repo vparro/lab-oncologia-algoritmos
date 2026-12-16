@@ -1,64 +1,69 @@
-# Artigo 1 (modelo de coorte): pacote para o cluster (v3)
+# Artigo 1: modelo de estados por coorte (versão B10, dezembro de 2026)
 
-Esta versão roda as análises do Artigo 1 em **quatro combinações**:
+Este é o código que gerou os resultados da versão atual do Artigo 1. É o lote **B10**, rodado no cluster Drummond de 12 a 15/12/2026.
 
-| | Remissão Q(D) (versão do artigo) | Remissão S(D) (variante nova) |
-|---|---|---|
-| **A, censura como entrada** | `entrada`, Q | `entrada`, S |
-| **B, censura estimada (AR)** | `ar`, Q | `ar`, S |
+O B10 refaz o B8 com duas mudanças, ligadas por variáveis de ambiente. Sem elas, o código se comporta como no B8.
 
-- **Censura A**: os censurados de cada mês vêm dos dados. **Censura B**: o modelo gera os censurados com uma taxa por coorte e um resíduo AR(1) na previsão.
-- **Remissão Q(D)**: aos D meses, só a ocupação do estado de doença controlada (Q) passa a R. É a regra usada no artigo.
-- **Remissão S(D)**: aos D meses, toda a massa viva da coorte (estadiamentos e Q) passa a R. É o que a reconstrução das séries a partir da tabela por paciente mostrou que o registro faz: conta como "em remissão" todo paciente vivo e acompanhado há pelo menos D meses (D = 66; 126 em mama e próstata), mesmo com doença ativa.
+1. **Termo de KM em incrementos** (`KMTERMO=incremento LAMBDA_KM=1`).
+   - O regularizador compara os incrementos de −log S em 17 intervalos de 0 a 60 meses, cada um pesado pela variância de Greenwood do intervalo.
+   - O termo antigo comparava o nível de S(t) com λ = 0,1. Ver o algoritmo [C4](../../algoritmos/coorte/C4_estimacao_por_minimos_quadrados_com_regularizador_.md).
+2. **KM das réplicas centrado no modelo** (`KMBASE=modelo`), no bootstrap e no bootstrap interno da cobertura.
+   - Com isso, o intervalo recomendado passa a ser o **básico**. Ver [C6](../../algoritmos/coorte/C6_bootstrap_em_blocos_de_12_meses.md).
 
-A pergunta da variante S é quanto as taxas de controle (r), de progressão (p) e a sobrevida mudam quando a regra do modelo passa a ser a do registro. Num teste aqui, em colorretal com censura A, a regra S ajustou as séries pior (custo 1.906 contra 1.274; os custos são comparáveis, mesma série e mesma função) e levou p1 e p2 a 3,9% e 5,7% ao mês. Por isso a variante precisa do bootstrap, das simulações e da validação, como a versão original, antes de qualquer conclusão.
+## Dados (não estão no repositório)
 
-## Etapas por combinação
+O código lê só **agregados**. Eles ficam com o grupo e no cluster, e entram no repositório só depois do acordo com a FOSP.
 
-| Script | O que faz | Tarefas |
-|---|---|---|
-| `slurm/01_ajuste.sh` | Estimação principal (6 partidas) | 5 |
-| `slurm/02_bootstrap.sh` | Bootstrap: 5 cânceres × 25 blocos de 20 réplicas = **500 réplicas** por câncer | 125 |
-| `slurm/03_vies.sh` | Simulação de viés: 5 cânceres × 5 cenários × 5 blocos de 10 séries | 125 |
-| `slurm/04_cobertura.sh` | Cobertura dos IC: 5 cânceres × 30 séries (bootstrap de 50 em cada) | 150 |
-| `slurm/05_validacao.sh` | Validação temporal: 5 cânceres × 5 janelas | 25 |
-| | **Total por combinação** | **430** |
-| | **Total (4 combinações)** | **1.720** |
+| Pasta | Conteúdo |
+|---|---|
+| `dados_2021_sem/` | Séries mensais por estadiamento até dez/2021, sem censura: 5 cânceres × 4 estadiamentos (`<cancer>_ec<i>.xlsx`) |
+| `dados_km/` | KM por estadiamento com erro de Greenwood (`<cancer>.json`) |
+| `dados_km_ultinfo/` | O mesmo KM, com censura na data da última informação (variante `ult`) |
 
-Cada tarefa usa 1 núcleo e menos de 500 MB (pedido de 2 GB), e leva de 1 a 15 minutos (o ajuste de colorretal levou 2,4 min aqui). Total estimado: 150 a 300 horas·núcleo.
-
-## Como rodar
-
-```bash
-cd cluster_completo/artigo1_coorte
-bash instalar.sh                     # uma vez; cria ~/venv_coorte (numpy, scipy, pandas, openpyxl)
-# teste rapido (cerca de 2 min cada):
-source ~/venv_coorte/bin/activate
-python rodar.py ajuste --cancer colo --censura entrada --remissao Q    # custo esperado 1274,27
-python rodar.py ajuste --cancer colo --censura entrada --remissao S    # custo esperado 1905,81
-# submissao:
-bash submeter.sh                                     # as 4 combinacoes
-VERSOES=entrada REMISSOES=S bash submeter.sh         # so uma
-squeue -u $USER
-python agrega.py                                     # resumo.md e CSVs por combinacao
-```
-
-Em cada combinação, as etapas 2 a 5 esperam o ajuste (etapa 1) daquela combinação (`--dependency=afterok`). Os arquivos de resultado têm o sufixo da censura e, na variante S, `_remS`: por exemplo `boot_colo_ar_0000.jsonl` e `boot_colo_ar_remS_0000.jsonl`.
+Os cânceres são `colo` (colorretal), `colo_utero`, `mama`, `prost` e `pulm`.
 
 ## Conteúdo
 
 | Arquivo | Função |
 |---|---|
-| `coorte.py` | Modelo, deconvolução, estimação, bootstrap, simulação e validação (opção `remissao` em `Dados`, ou variável `REMISSAO`) |
-| `rodar.py` | Uma etapa para um câncer e uma combinação (`--censura`, `--remissao`) |
-| `dados/` | As 20 planilhas de séries mensais agregadas (5 cânceres × 4 estadiamentos) |
-| `slurm/` | Scripts das 5 etapas e `comum.sh` (ambiente, partição) |
-| `submeter.sh` | Submete as combinações pedidas |
-| `agrega.py` | Resume os resultados em `resumo.md` e CSVs, por combinação |
+| `coorte.py` | Modelo, deconvolução, estimação (custo P1b), bootstrap em blocos, simulação de viés e cobertura, validação temporal |
+| `rodar.py` | Uma etapa (`ajuste`, `bootstrap`, `vies`, `cobertura`, `validacao`) para um câncer |
+| `etapa_a.py` | Identificabilidade: varredura de W, informação de Fisher e perfil de verossimilhança |
+| `gera_tarefas_B10.py` | Gera as 1.065 linhas de comando do B10 em `tarefas/` |
+| `submeter_B10.sh` | Submete os blocos ao SLURM; o ajuste roda primeiro e os demais esperam por ele |
+| `slurm/tarefa_B.sh` | Uma tarefa do array; partição `cpu`, nó `n01`, ambiente conda `venv_coorte` (`CONDA_ENV` ou `VENV` mudam) |
+| `analise/anaB10.py` | Resume uma variante em `anaB10_<variante>.json` |
+| `instalar.sh`, `requirements.txt` | Ambiente Python (numpy, scipy, pandas, openpyxl) |
 
-## O que devolver
+## Como rodar
 
 ```bash
-python agrega.py
-zip -r resultados_artigo1.zip resultados logs resumo.md *.csv
+bash instalar.sh                                   # uma vez, fora do cluster Drummond
+bash submeter_B10.sh                               # todos os blocos
+bash submeter_B10.sh B10_ajuste B10_boot           # só alguns
+MAXSIM=20 bash submeter_B10.sh                     # no máximo 20 tarefas simultâneas por bloco
+for v in gw gw_z gw_par dir ult niv; do python analise/anaB10.py $v; done
 ```
+
+| Bloco | Tarefas | Duração por tarefa (1 núcleo) |
+|---|---|---|
+| B10_ajuste | 30 (6 variantes × 5 cânceres, 20 partidas) | 2 a 5 min |
+| B10_boot | 130 (500 réplicas na principal, 200 nas outras) | 3 a 10 min |
+| B10_vies | 30 | 5 a 15 min |
+| B10_validacao | 75 (janelas de 24, 36, 60, 96 e 120 meses) | 2 a 5 min |
+| B10_cobertura | 800 (100 séries na principal, 30 nas outras; 200 réplicas internas) | 10 a 60 min |
+
+## Variantes
+
+| Variante | Papel no artigo |
+|---|---|
+| `gw` | **Principal**: resíduos do bootstrap centrados |
+| `gw_z` | Sensibilidade: resíduos padronizados (z-score) |
+| `gw_par` | Sensibilidade: Monte Carlo paramétrico |
+| `dir` | Estrutura alternativa: progressão direta z_k → z4 (`PROG=direto` também na análise) |
+| `ult` | Censura alternativa: KM com censura na DTULTINFO |
+| `niv` | Ponte com o B8: termo antigo em níveis (λ = 0,1) com a correção do KMbase |
+
+## De onde vem cada resultado do artigo
+
+Veja [`REPRODUCAO.md`](REPRODUCAO.md).

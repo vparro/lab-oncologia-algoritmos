@@ -15,7 +15,7 @@ Junta os cânceres numa tabela, com o câncer como seletor (colunas CA_), intera
 
 ## Onde está
 
-- [`dados.py`: carrega_global](../../projetos/artigo2_caixacinza/codigo/dados.py#L162)
+- [`dados.py`: carrega_global](../../projetos/artigo2_caixacinza/codigo/dados.py#L185)
 
 ## Validação
 

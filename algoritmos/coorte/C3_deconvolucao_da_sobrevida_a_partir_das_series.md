@@ -15,9 +15,9 @@ Recupera a sobrevida de cada coorte das séries de entradas, óbitos e censurado
 
 ## Onde está
 
-- [`coorte.py`: obitos_esperados](../../projetos/artigo1_coorte/coorte.py#L133)
-- [`coorte.py`: deconvolucao](../../projetos/artigo1_coorte/coorte.py#L143)
-- [`coorte.py`: recupera_sobrevida](../../projetos/artigo1_coorte/coorte.py#L151)
+- [`coorte.py`: obitos_esperados](../../projetos/artigo1_coorte/coorte.py#L150)
+- [`coorte.py`: deconvolucao](../../projetos/artigo1_coorte/coorte.py#L160)
+- [`coorte.py`: recupera_sobrevida](../../projetos/artigo1_coorte/coorte.py#L169)
 
 ## Validação
 

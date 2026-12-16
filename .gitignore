@@ -1,6 +1,11 @@
 # dados de pacientes: NUNCA versionar
 dados/
 **/dados/
+dados_*/
+**/dados_*/
+*.npz
+*.antes_*
+anaB10_*.json
 *.csv
 *.xlsx
 *.xls

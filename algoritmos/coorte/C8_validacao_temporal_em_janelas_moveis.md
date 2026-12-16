@@ -15,7 +15,7 @@ Ajusta numa janela de W meses e prevê os h meses seguintes; compara com a persi
 
 ## Onde está
 
-- [`coorte.py`: validacao](../../projetos/artigo1_coorte/coorte.py#L332)
+- [`coorte.py`: validacao](../../projetos/artigo1_coorte/coorte.py#L392)
 
 ## Validação
 

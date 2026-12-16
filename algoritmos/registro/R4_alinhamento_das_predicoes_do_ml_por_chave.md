@@ -15,7 +15,7 @@ Liga as predições de sobrevida dos modelos de ML do grupo às linhas da tabela
 
 ## Onde está
 
-- [`dados.py`: _predicoes](../../projetos/artigo2_caixacinza/codigo/dados.py#L72)
+- [`dados.py`: _predicoes](../../projetos/artigo2_caixacinza/codigo/dados.py#L76)
 
 ## Validação
 

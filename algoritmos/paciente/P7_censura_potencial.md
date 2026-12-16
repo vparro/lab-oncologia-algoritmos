@@ -15,7 +15,7 @@ Fim de seguimento potencial de cada paciente: a data de censura, ou, para quem m
 
 ## Onde está
 
-- [`core.py`: censura_potencial](../../projetos/artigo2_caixacinza/codigo/core.py#L327)
+- [`core.py`: censura_potencial](../../projetos/artigo2_caixacinza/codigo/core.py#L328)
 
 ## Validação
 

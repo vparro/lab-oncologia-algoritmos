@@ -15,12 +15,17 @@ p.add_argument('--hosp_global', default='compartilhado', choices=['compartilhado
 p.add_argument('--frac', type=float, default=1.0, help='global: fracao de pacientes de cada cancer (teste rapido)')
 p.add_argument('--vigil', type=int, default=None, help='1: estado de vigilancia V (o mesmo que VIGIL=1)')
 p.add_argument('--fase', type=int, default=None, help='1: fase inicial do tratamento T (o mesmo que FASE=1)')
+p.add_argument('--fim', type=int, default=None, help='corte da analise em meses desde jan/2000 (263 = dez/2021; o mesmo que FIM=263)')
 p.add_argument('--raiz', default=os.path.join(os.path.dirname(__file__), '..', 'dados'))
 p.add_argument('--ini', default=os.path.join(os.path.dirname(__file__), '..', 'ini'))
 p.add_argument('--saida', required=True)
 p.add_argument('--W', type=float, default=0.1)
+p.add_argument('--series_so_treino', type=int, default=0, help='1: na divisao aleatoria, as series do custo hibrido usam so treino e validacao (sem os pacientes de teste)')
+p.add_argument('--custo_series', default='s2', choices=['s2', 'p1b'], help='s2: residuo/media da serie (B9); p1b (A15): series O, A=V-Rad e Rad, incrementos para A e Rad, variancia natural sum p(1-p) e dispersao de Pearson, como no Artigo 1')
+p.add_argument('--Wser', default='', help='pesos separados das series no custo hibrido, "W_O,W_V,W_Rad" (vazio: --W nas tres)')
 p.add_argument('--L', type=float, default=1.2)
 p.add_argument('--semente', type=int, default=2026)
+p.add_argument('--semente_rede', type=int, default=-1, help='>=0: semente so da rede (pesos iniciais e ordem dos lotes); a divisao treino/teste continua dada por --semente')
 p.add_argument('--boot', type=int, default=-1, help='>=0: reamostra os pacientes de treino com reposicao')
 p.add_argument('--divisao', default='aleatoria', choices=['aleatoria', 'temporal'])
 p.add_argument('--corte', type=int, default=2015, help='divisao temporal: teste = origem >= corte')
@@ -44,6 +49,7 @@ os.makedirs(a.saida, exist_ok=True)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 if a.vigil is not None: os.environ['VIGIL'] = str(a.vigil)      # precisa vir antes de importar core
 if a.fase is not None: os.environ['FASE'] = str(a.fase)
+if a.fim is not None: os.environ['FIM'] = str(a.fim)
 from modelo import *
 from rede import RedeM2, taxas_iniciais
 import dados
@@ -51,7 +57,7 @@ LOG = open(os.path.join(a.saida, 'log.txt'), 'a')
 def log(*x):
     s = ' '.join(str(v) for v in x); print(s, flush=True); LOG.write(s + '\n'); LOG.flush()
 log('[args]', json.dumps(vars(a)))
-torch.manual_seed(a.semente); T0 = time.time()
+torch.manual_seed(a.semente if a.semente_rede < 0 else a.semente_rede); T0 = time.time()
 
 # ---------------- dados
 GLOBAL = a.cancer == 'global'
@@ -93,6 +99,7 @@ def divide(ix):
     elif a.divisao == 'aleatoria':
         n = len(ix); perm = rng.permutation(ix); itr = perm[:int(.7 * n)]; iva = perm[int(.7 * n):int(.85 * n)]; ite = perm[int(.85 * n):]
         P = ix                                         # pacientes cujas series entram no custo hibrido
+        if a.series_so_treino: P = np.sort(np.concatenate([itr, iva]))   # sem os pacientes de teste no custo
     else:
         ano = 2000 + ev.t_diag.to_numpy()[ix] // 12
         antes = ix[ano < a.corte]; ite = ix[ano >= a.corte]
@@ -138,6 +145,23 @@ def series_modelo(rede, idx, Zx=None, emb=None, ecx=None, mult=None, lote=6000):
             for s in range(5): yh[s].view(-1).index_add_(0, fl, out[s][ok])
     return yh
 
+def series_var(rede, idx, lote=6000):
+    """A15: series (O, A, Rad) e variancia natural por grupo e mes. O em nivel: sum p(1-p), p = prob. de obito no mes.
+    A e Rad em incrementos mensais: sum q(1-q), q = prob. de sair de A no mes (A(t-1)-A(t), A = S - Rad) ou |dRad|."""
+    yh = torch.zeros(3, NG, TA); vv = torch.zeros(3, NG, TA)
+    with torch.no_grad():
+        for i in range(0, len(idx), lote):
+            b = idx[i:i + lote]; th = rede(Z[b], h[b], rg[b])
+            out, tc, ok = saidas_cal(th, b); O, Sv, Rd = out[0], out[1], out[2]; A = Sv - Rd
+            z = torch.zeros_like(O[:, :1])
+            qA = torch.cat([z, (A[:, :-1] - A[:, 1:]).clamp(0, 1)], 1); qR = torch.cat([Rd[:, :1], (Rd[:, 1:] - Rd[:, :-1]).abs()], 1).clamp(0, 1)
+            fl = (grp[b].unsqueeze(1) * TA + tc)[ok]
+            for s, (y, q) in enumerate([(O, O.clamp(0, 1)), (A, qA), (Rd, qR)]):
+                yh[s].view(-1).index_add_(0, fl, y[ok]); vv[s].view(-1).index_add_(0, fl, (q * (1 - q))[ok])
+    return yh, vv.clamp(min=1.0)
+inc = lambda x: x - torch.cat([torch.zeros_like(x[..., :1]), x[..., :-1]], -1)   # incremento mensal, x(-1) = 0
+Y3 = torch.stack([Yt[0], Yt[1] - Yt[2], Yt[2]])                                  # series observadas O, A = V - Rad, Rad
+
 sub = lambda Dd, i: {k: (v[i] if torch.is_tensor(v) else v) for k, v in Dd.items()}
 def nll_val(rede):
     with torch.no_grad(): return -log_vero(rede(Z[iva], h[iva], rg[iva]), ec[iva], sub(DD, iva)).mean().item()
@@ -167,24 +191,38 @@ rede.load_state_dict(torch.load(a.carrega_rede if a.carrega_rede else arqA)); re
 
 # ---------------- etapa B: custo hibrido
 histB = []
-if a.W > 0 and a.epB > 0:
+Wv = torch.tensor([float(x) for x in a.Wser.split(',')] if a.Wser else [a.W] * 3, dtype=torch.float64).view(3, 1, 1)
+log(f'[pesos das series] O {Wv[0].item()} {"A" if a.custo_series == "p1b" else "V"} {Wv[1].item()} Rad {Wv[2].item()} (custo {a.custo_series})')
+if Wv.sum() > 0 and a.epB > 0:
     opt = torch.optim.AdamW(rede.parameters(), lr=1e-3, weight_decay=0.); sch = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=a.epB)
     melhor = np.inf; arqB = os.path.join(a.saida, 'redeB.pt'); NP = len(Pt)
     for ep in range(a.epB):
-        rede.eval(); yh = series_modelo(rede, Pt)[:3]
-        J = (a.W * ((yh - Yt) ** 2 / S2).sum()).item(); G = 2 * a.W * (yh - Yt) / S2
+        rede.eval()
+        if a.custo_series == 'p1b':
+            yh, vv = series_var(rede, Pt); ehinc = torch.tensor([False, True, True]).view(3, 1, 1)
+            r = torch.where(ehinc, inc(yh) - inc(Y3), yh - Y3)                 # residuo: O em nivel, A e Rad em incremento
+            if ep == 0:   # dispersao de Pearson por serie, fixada com o modelo da etapa A (assim J mede a melhora ao longo das epocas)
+                phi = (r[..., 1:] ** 2 / vv[..., 1:]).mean((1, 2), keepdim=True).clamp(min=1e-3)
+                log(f'[A15] dispersao phi: O {phi[0].item():.2f} A {phi[1].item():.2f} Rad {phi[2].item():.2f}')
+            g = 2 * Wv * r / (phi * vv); J = (Wv * r ** 2 / (phi * vv)).sum().item()
+            G = torch.where(ehinc, g - torch.cat([g[..., 1:], torch.zeros_like(g[..., :1])], -1), g)   # dJ/d nivel
+        else:
+            yh = series_modelo(rede, Pt)[:3]
+            J = (Wv * (yh - Yt) ** 2 / S2).sum().item(); G = 2 * Wv * (yh - Yt) / S2
         rede.train(); pp = itr[torch.randperm(len(itr))]; L = 0
         for i in range(0, len(pp), 4096):
             b = pp[i:i + 4096]; th = rede(Z[b], h[b], rg[b])
             nll = -log_vero(th, ec[b], sub(DD, b)).sum()
             out, tc, ok = saidas_cal(th, b); gb = G[:, grp[b], :]
+            if a.custo_series == 'p1b': out = torch.stack([out[0], out[1] - out[2], out[2]])   # O, A = S - Rad, Rad
             sur = sum((gb[s].gather(1, tc) * out[s] * ok).sum() for s in range(3))
             loss = nll / len(b) + sur * NP / (len(itr) * len(b)) + rede.penalidade()
             opt.zero_grad(); loss.backward(); opt.step(); L += nll.item() / len(itr)
         sch.step(); rede.eval(); Lv = nll_val(rede); tot = Lv * NP + J
-        w = [((yh[k] - Yt[k]).abs().sum() / Yt[k].sum()).item() for k in range(3)]
+        Yref = Y3 if a.custo_series == 'p1b' else Yt
+        w = [((yh[k] - Yref[k]).abs().sum() / Yref[k].sum()).item() for k in range(3)]
         histB.append((L, Lv, J) + tuple(w))
-        log(f'B epoca {ep} nll_tr {L:.4f} nll_va {Lv:.4f} J {J:.0f} WAPE O {w[0]:.3f} V {w[1]:.3f} Rad {w[2]:.3f} t={time.time()-T0:.0f}s')
+        log(f'B epoca {ep} nll_tr {L:.4f} nll_va {Lv:.4f} J {J:.0f} WAPE O {w[0]:.3f} {"A" if a.custo_series == "p1b" else "V"} {w[1]:.3f} Rad {w[2]:.3f} t={time.time()-T0:.0f}s')
         if tot < melhor: melhor = tot; torch.save(rede.state_dict(), arqB)
     rede.load_state_dict(torch.load(arqB)); rede.eval()
 

@@ -8,21 +8,21 @@ Biblioteca de algoritmos de modelagem, estimação, ciência de dados e validaç
 
 | Projeto | O que faz | Pasta | Artigo |
 |---|---|---|---|
-| Modelo por coorte | Modelos em espaço de estados por estadiamento (ME) e por coorte (MC) estimados a partir das tabelas mensais agregadas; deconvolução da sobrevida; bootstrap em blocos; estudo de simulação; validação temporal | [`projetos/artigo1_coorte`](projetos/artigo1_coorte) | Artigo 1: dinâmica de coortes a partir de séries tabulares |
-| Modelo caixa-cinza por paciente | Modelo de estados por paciente com taxas moduladas por uma rede neural, custo híbrido (verossimilhança individual + séries do registro), avaliação em três perguntas, cenários contrafactuais, modelo global dos cinco cânceres | [`projetos/artigo2_caixacinza`](projetos/artigo2_caixacinza) | Artigo 2: modelo caixa-cinza do percurso do paciente |
+| Modelo por coorte | Modelos em espaço de estados por estadiamento (ME) e por coorte (MC) estimados a partir das tabelas mensais agregadas; deconvolução da sobrevida; bootstrap em blocos; estudo de simulação; validação temporal. **Versão B10** (dez/2026) | [`projetos/artigo1_coorte`](projetos/artigo1_coorte) · [reprodução](projetos/artigo1_coorte/REPRODUCAO.md) | Artigo 1: dinâmica de coortes a partir de séries tabulares |
+| Modelo caixa-cinza por paciente | Modelo de estados por paciente com taxas moduladas por uma rede neural, custo híbrido (verossimilhança individual + séries do registro), avaliação em três perguntas, cenários contrafactuais, estoques por estado e significado dos estados. **Versão final A15 sem residência, com b19 e b20** (dez/2026) | [`projetos/artigo2_caixacinza`](projetos/artigo2_caixacinza) · [reprodução](projetos/artigo2_caixacinza/REPRODUCAO.md) | Artigo 2: modelo caixa-cinza do percurso do paciente |
 
 Os dois artigos usam o mesmo sistema dinâmico em duas resoluções: o modelo por coorte é o campo médio do modelo por paciente. Por isso os algoritmos são diferentes (mínimos quadrados sobre séries agregadas, de um lado; verossimilhança por paciente e rede neural, de outro), mas compartilham a estrutura de estados e a validação.
 
 ## Catálogo de algoritmos
 
-31 algoritmos em cinco famílias; cada um tem um README próprio com o que faz, entradas e saídas, onde está no código, como foi validado e a sua situação. Índice completo: [`algoritmos/README.md`](algoritmos/README.md).
+34 algoritmos em cinco famílias; cada um tem um README próprio com o que faz, entradas e saídas, onde está no código, como foi validado e a sua situação. Índice completo: [`algoritmos/README.md`](algoritmos/README.md).
 
 | Família | Algoritmos | Artigo |
 |---|---|---|
 | [Registro](algoritmos/README.md#registro-leitura-e-reconstrução-dos-dados): regra da remissão e detecção de D, reconstrução das séries, eventos por paciente, alinhamento do ML, carga multicâncer | R1 a R5 | 2 (usados também para conferir o 1) |
 | [Modelo por coorte](algoritmos/README.md#modelo-por-coorte-artigo-1): ME/MC, censura AR(1), deconvolução, estimação regularizada, perfil, bootstrap em blocos, ADEMP, validação temporal | C1 a C8 | 1 |
-| [Modelo por paciente](algoritmos/README.md#modelo-por-paciente-artigo-2): estados por paciente, verossimilhança forward, RedeM2, custo híbrido, superposição, simulação estocástica, censura potencial, modelo global | P1 a P8 | 2 |
-| [Avaliação](algoritmos/README.md#avaliação-e-validação): Kaplan-Meier, índice C, calibração, WAPE, O/E por hospital, IPW, placebos, ablações, divisões | A1 a A9 | 1 e 2 |
+| [Modelo por paciente](algoritmos/README.md#modelo-por-paciente-artigo-2): estados por paciente, verossimilhança forward, RedeM2, custo híbrido, superposição, simulação estocástica, censura potencial, modelo global, estoques por estado | P1 a P9 | 2 |
+| [Avaliação](algoritmos/README.md#avaliação-e-validação): Kaplan-Meier, índice C, calibração, WAPE, O/E por hospital, IPW, placebos, ablações, divisões, concordância com o KM, significado dos estados | A1 a A11 | 1 e 2 |
 | [Cenários](algoritmos/README.md#cenários): contrafactuais de serviço, perfil de entrada e tempo | S1 | 2 |
 
 Ainda não catalogados (estão no Artigo 1, mas não no pacote do cluster): autovalores e escalas de tempo, gramiano de observabilidade, informação de Fisher.

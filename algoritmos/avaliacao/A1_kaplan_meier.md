@@ -15,7 +15,7 @@ Estimador de Kaplan-Meier em meses inteiros.
 
 ## Onde está
 
-- [`core.py`: kaplan_meier](../../projetos/artigo2_caixacinza/codigo/core.py#L268)
+- [`core.py`: kaplan_meier](../../projetos/artigo2_caixacinza/codigo/core.py#L269)
 
 ## Validação
 

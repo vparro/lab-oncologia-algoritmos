@@ -15,7 +15,7 @@ Reproduz a série de "remissão" do RHC/SP como regra administrativa (vivo, acom
 
 ## Onde está
 
-- [`dados.py`: detecta_D](../../projetos/artigo2_caixacinza/codigo/dados.py#L43)
+- [`dados.py`: detecta_D](../../projetos/artigo2_caixacinza/codigo/dados.py#L47)
 
 ## Validação
 
