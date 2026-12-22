@@ -15,7 +15,7 @@ Converte datas em meses desde a origem (consulta ou diagnóstico): tratamento, r
 
 ## Onde está
 
-- [`dados.py`: carrega](../../projetos/artigo2_caixacinza/codigo/dados.py#L98)
+- [`dados.py`: carrega](../../projetos/artigo2_caixacinza/codigo/dados.py#L102)
 
 ## Validação
 

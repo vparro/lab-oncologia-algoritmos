@@ -7,7 +7,9 @@
 #SBATCH --output=logs/%x_%A_%a.out
 export NTHREADS=${SLURM_CPUS_PER_TASK:-4}
 export OMP_NUM_THREADS=$NTHREADS MKL_NUM_THREADS=$NTHREADS OPENBLAS_NUM_THREADS=$NTHREADS
-source "${VENV:-$HOME/venv_artigo2}/bin/activate"
+# Ambiente: um venv (VENV=<pasta>) ou, por padrao, o conda do cluster Drummond (CONDA_ENV, padrao venv_coorte, que tem o torch)
+if [ -n "$VENV" ]; then source "$VENV/bin/activate"
+else source "$HOME/miniconda3/bin/activate"; conda activate "${CONDA_ENV:-venv_coorte}"; fi
 cd "${SLURM_SUBMIT_DIR}"
 LINHA=$(sed -n "$((SLURM_ARRAY_TASK_ID+1))p" tarefas/${BLOCO}.txt)
 SAIDA=$(echo "$LINHA" | sed -E 's/.*--saida ([^ ]+).*/\1/')

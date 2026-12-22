@@ -10,6 +10,7 @@ np.random.seed(SEED); torch.manual_seed(SEED)
 # ==== CELULA: constantes
 # Estados (ordem do vetor xi): E, z1, z2, z3, z4, Q, R
 import os as _os
+PROG = _os.environ.get('PROG', 'cadeia')   # 24/11/2026 (B8): progressao em cadeia ou direta para z4 (metastase)
 VIGIL = _os.environ.get('VIGIL', '0') == '1'      # 1: acrescenta o estado de vigilancia V (sem tratamento, anos)
 FASE = _os.environ.get('FASE', '0') == '1'        # 1: fase inicial do tratamento T (memoria: risco alto no inicio)
 E, Z1, Z2, Z3, Z4, Q, R = range(7)
@@ -93,7 +94,7 @@ def matriz_A(th, ec):
         pj = p[:, j] if j < 3 else 0.0
         A[:, Z1 + j, Z1 + j] = 1 - mu[:, j] - pj - r[:, j]
         if j < 3:
-            A[:, Z1 + j + 1, Z1 + j] = p[:, j]            # z_j -> z_{j+1}
+            A[:, (Z4 if PROG == 'direto' else Z1 + j + 1), Z1 + j] = p[:, j]   # z_j -> z_{j+1} (cadeia) ou z_j -> z4 (direto)
         A[:, Q, Z1 + j] = r[:, j]                         # z_j -> Q
     A[:, Q, Q] = 1 - muQ - rho
     A[ar, ec, Q] = rho                                   # Q -> z_EC (recidiva)
@@ -329,6 +330,7 @@ def censura_potencial(df, T_total=T_TOTAL, rng=None):
     observada; sorteia-se da distribuicao da perda de seguimento (Kaplan-Meier reverso),
     condicionada a ser posterior ao obito e limitada ao fim administrativo."""
     rng = rng or np.random.default_rng(SEED)
+    if _os.environ.get('FIM'): T_total = int(_os.environ['FIM'])   # corte em FIM: vivo censurado em FIM nao e perda
     tau, d = df.tau.to_numpy(), df.d_obito.to_numpy()
     adm = T_total - df.t_diag.to_numpy()
     perda = (d == 0) & (tau < adm)                       # censura antes do fim administrativo

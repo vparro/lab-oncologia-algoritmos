@@ -15,7 +15,7 @@ Probabilidade de ordenar corretamente o risco de dois pacientes comparáveis; su
 
 ## Onde está
 
-- [`core.py`: c_index](../../projetos/artigo2_caixacinza/codigo/core.py#L276)
+- [`core.py`: c_index](../../projetos/artigo2_caixacinza/codigo/core.py#L277)
 
 ## Validação
 

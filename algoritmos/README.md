@@ -21,7 +21,7 @@ Um arquivo por algoritmo. Situação: **validado** (com teste ou verificação p
 | C3 | [Deconvolução da sobrevida a partir das séries](../algoritmos/coorte/C3_deconvolucao_da_sobrevida_a_partir_das_series.md) | 1 | validado; intervalos com subcobertura |
 | C4 | [Estimação por mínimos quadrados com regularizador de sobrevida](../algoritmos/coorte/C4_estimacao_por_minimos_quadrados_com_regularizador_.md) | 1 | validado |
 | C5 | [Perfil de verossimilhança](../algoritmos/coorte/C5_perfil_de_verossimilhanca.md) | 1 | validado |
-| C6 | [Bootstrap em blocos de 12 meses](../algoritmos/coorte/C6_bootstrap_em_blocos_de_12_meses.md) | 1 | validado; subcobertura conhecida |
+| C6 | [Bootstrap em blocos de 12 meses](../algoritmos/coorte/C6_bootstrap_em_blocos_de_12_meses.md) | 1 | validado (IC básico, B10) |
 | C7 | [Estudo de simulação no roteiro ADEMP (viés e cobertura)](../algoritmos/coorte/C7_estudo_de_simulacao_no_roteiro_ademp_vies_e_cobert.md) | 1 | validado |
 | C8 | [Validação temporal em janelas móveis](../algoritmos/coorte/C8_validacao_temporal_em_janelas_moveis.md) | 1 | validado |
 
@@ -37,6 +37,7 @@ Um arquivo por algoritmo. Situação: **validado** (com teste ou verificação p
 | P6 | [Simulação estocástica de pacientes](../algoritmos/paciente/P6_simulacao_estocastica_de_pacientes.md) | 2 | experimental |
 | P7 | [Censura potencial](../algoritmos/paciente/P7_censura_potencial.md) | 2 | em uso |
 | P8 | [Modelo global multicâncer](../algoritmos/paciente/P8_modelo_global_multicancer.md) | 2 | experimental |
+| P9 | [Estoques por estado em tempo de calendário](../algoritmos/paciente/P9_estoques_por_estado_em_tempo_de_calendario.md) | 2 | validado (b19) |
 
 ## Avaliação e validação
 
@@ -51,6 +52,8 @@ Um arquivo por algoritmo. Situação: **validado** (com teste ou verificação p
 | A7 | [Placebo de troca de hospital dentro do tipo](../algoritmos/avaliacao/A7_placebo_de_troca_de_hospital_dentro_do_tipo.md) | 2 | em uso |
 | A8 | [Placebo completo e ablações](../algoritmos/avaliacao/A8_placebo_completo_e_ablacoes.md) | 2 | em validação |
 | A9 | [Divisões treino/validação/teste](../algoritmos/avaliacao/A9_divisoes_treino_validacao_teste.md) | 2 | validado |
+| A10 | [Concordância modelo × Kaplan-Meier por equivalência](../algoritmos/avaliacao/A10_concordancia_modelo_x_kaplan_meier.md) | 2 | em uso (b19b) |
+| A11 | [Significado dos estados latentes](../algoritmos/avaliacao/A11_significado_dos_estados_latentes.md) | 2 | em uso (b20) |
 
 ## Cenários
 

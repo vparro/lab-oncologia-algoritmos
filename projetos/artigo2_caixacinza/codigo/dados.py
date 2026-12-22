@@ -14,6 +14,10 @@ PREFIXO = dict(colorretal='colo', colo_utero='colo_utero', pulmao='pulm', mama='
 D_PADRAO = dict(colorretal=66, colo_utero=66, pulmao=66, mama=126, prostata=126)
 MP = {'I': 1, 'II': 2, 'III': 3, 'IV': 4}
 T_FIM_OBS = 288          # comparacoes de series ate dez/2023 (meses 0..287 desde jan/2000)
+# FIM (variavel de ambiente, mes desde jan/2000; 263 = dez/2021): corte da analise (23/11/2026).
+# Os obitos estao cruzados ate dez/2021 (H1): quem nao tem obito ate FIM esta vivo em FIM.
+FIM = int(os.environ['FIM']) if os.environ.get('FIM') else None
+if FIM is not None: T_FIM_OBS = FIM + 1
 
 def _norm(s):
     return unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode().lower().replace(' ', '_')
@@ -86,7 +90,7 @@ def _predicoes(d, raiz, cancer, log=print):
     if f is None:
         log('[dados] indice das predicoes nao bate com o csv v2 e nao ha <cancer>.csv: ML omitido'); return None
     o = pd.read_csv(f, low_memory=False); o['io'] = o.index
-    k = ['INSTITU', 'IDADE', 'DTCONSULT', 'DTDIAG', 'DTULTINFO', 'ULTINFO', 'CEP', 'MORFO', 'TOPO']
+    k = ['INSTITU', 'IDADE', 'DTCONSULT', 'DTDIAG', 'DTULTINFO', 'ULTINFO', 'MORFO', 'TOPO', 'SEXO', 'ECGRUP']   # sem CEP (26/11)
     o = o.drop_duplicates(k, keep=False); dd = d[k].copy(); dd['iv'] = d.index
     m = dd.merge(o[k + ['io']], on=k, how='left').drop_duplicates('iv', keep=False).set_index('iv')
     io = m.io.reindex(d.index)
@@ -111,6 +115,7 @@ def carrega(cancer, raiz, origem='consulta', D=None, log=print):
     else: errD = None
     S = _predicoes(d, raiz, cancer, log)
     keep = pd.to_datetime(d[col0]) < '2024-01-01'           # 2024-25: registro incompleto
+    if FIM is not None: keep &= (pd.to_datetime(d[col0]).dt.year - 2000) * 12 + pd.to_datetime(d[col0]).dt.month - 1 <= FIM
     d = d[keep].copy(); S = S.loc[d.index] if S is not None else None
     ev = pd.DataFrame(index=d.index)
     ev['t_diag'] = mes(d[col0])                               # t0 = origem do paciente (mes calendario)
@@ -125,6 +130,21 @@ def carrega(cancer, raiz, origem='consulta', D=None, log=print):
     ev['t_rec'] = np.where(ev.d_rec == 1, np.maximum(tr.fillna(0), ev.t_trat + _piso_rec), 0).astype(int)
     tarde = (ev.d_rec == 1) & (ev.t_rec >= D)                 # recidiva apos D: fora do modelo (R absorvente)
     ev.loc[tarde, ['d_rec', 't_rec']] = 0
+    if FIM is not None:                                       # corte em FIM: tudo depois vira censura em FIM
+        lim = FIM - ev.t_diag
+        ev.loc[ev.t_trat > lim, ['d_trat', 't_trat']] = 0
+        ev.loc[ev.t_rec > lim, ['d_rec', 't_rec']] = 0
+        tarde_ob = (ev.d_obito == 1) & (tau > lim)
+        ev.loc[tarde_ob, 'd_obito'] = 0
+        if os.environ.get('CENSURA', 'corte') == 'ultinfo':  # orientacao FOSP: vivo censurado na DTULTINFO
+            mudou = (ev.d_obito == 0) & (tau > lim)            # so trunca quem passa do corte
+            ev.loc[mudou, 'ult'] = 0
+            tau = tau.where((ev.d_obito == 1) | (tau <= lim), lim)
+        else:                                                  # H1: linkage completo ate FIM, vivo levado ao corte
+            mudou = (ev.d_obito == 0) & (tau.fillna(-1) != lim)   # vivo estendido ou truncado ate FIM
+            ev.loc[mudou, 'ult'] = 0                               # situacao em FIM desconhecida: sem restricao de estado
+            tau = lim.where(ev.d_obito == 0, tau)
+        log(f'[FIM={FIM}] obitos depois do corte viram censura: {int(tarde_ob.sum())}; vivos ' + ('truncados no corte' if os.environ.get('CENSURA', 'corte') == 'ultinfo' else 'levados ate o corte') + f': {int(mudou.sum())}')
     piso = np.maximum(ev.t_trat, ev.t_rec)
     ev['tau'] = np.maximum(tau.fillna(0).astype(int), np.where(ev.d_obito == 1, piso + 1, piso)).clip(lower=1).astype(int)
     ev['EC'] = d.EC.values; ev['Dc'] = D
@@ -133,13 +153,16 @@ def carrega(cancer, raiz, origem='consulta', D=None, log=print):
     c['idade'] = z(d.IDADE.astype(float))
     if d.SEXO.nunique() > 1: c['sexo_f'] = (d.SEXO == 2).astype(float)
     c['ano'] = z(pd.to_datetime(d[col0]).dt.year.astype(float))
-    dist = np.log1p(d.DISTANCIA_CARRO); c['dist'] = z(dist.fillna(dist.median())); c['dist_na'] = d.DISTANCIA_CARRO.isna().astype(float)
-    for v in ['ivs_infraestrutura_urbana', 'ivs_capital_humano', 'ivs_renda_e_trabalho']:
-        if v in d: c[v] = z(d[v].fillna(d[v].median()))
+    # 26/11: variaveis de residencia (distancia, IVS) fora do modelo por decisao de governanca dos dados.
+    # So voltam com RESID=1 e se as colunas existirem na base (a base atual nao as tem).
+    if os.environ.get('RESID', '0') == '1' and 'DISTANCIA_CARRO' in d:
+        dist = np.log1p(d.DISTANCIA_CARRO); c['dist'] = z(dist.fillna(dist.median())); c['dist_na'] = d.DISTANCIA_CARRO.isna().astype(float)
+        for v in ['ivs_infraestrutura_urbana', 'ivs_capital_humano', 'ivs_renda_e_trabalho']:
+            if v in d: c[v] = z(d[v].fillna(d[v].median()))
     cat = [v for v in ['ESCOLARI', 'CATEATEND', 'DIAGPREV', 'HABILIT_HOSP', 'TOPOGRUP', 'EC'] if v in d and d[v].nunique() > 1]
     dm = pd.get_dummies(d[cat].astype(str), dtype=float, drop_first=True)
     c = pd.concat([c, dm], axis=1)
-    hosp = d.INSTITU.astype('category').cat.codes.values; reg = d.DRS.astype('category').cat.codes.values
+    hosp = d.INSTITU.astype('category').cat.codes.values; reg = d.DRS_INST.astype('category').cat.codes.values   # 26/11: DRS do hospital, nao da residencia
     meta = dict(cancer=cancer, prefixo=PREFIXO[cancer], D=int(D), erro_regra_remissao=errD, origem=origem,
                 n_csv=n0, n_modelo=len(d), rec_apos_D=int(tarde.sum()),
                 n_por_EC={int(e): int((d.EC == e).sum()) for e in range(1, 5)},
@@ -183,7 +206,7 @@ def carrega_global(canceres, raiz, origem='consulta', D=None, log=print, hosp_gl
     d, ev, S = cat(0), cat(1), cat(3)
     cov = pd.concat([p[2] for p in partes], ignore_index=True).fillna(0.0)
     inst = d.INSTITU.astype(str) if hosp_global == 'compartilhado' else d.CANCER + '|' + d.INSTITU.astype(str)
-    hosp = inst.astype('category').cat.codes.values; reg = d.DRS.astype(str).astype('category').cat.codes.values
+    hosp = inst.astype('category').cat.codes.values; reg = d.DRS_INST.astype(str).astype('category').cat.codes.values   # 26/11: DRS do hospital
     porc = {p[4]['cancer']: p[4] for p in partes}
     meta = dict(cancer='global', canceres=list(canceres), hosp_global=hosp_global, frac=frac, por_cancer=porc,
                 D={c: m['D'] for c, m in porc.items()}, n_modelo=len(d), ml_disponivel=any(m['ml_disponivel'] for m in porc.values()),

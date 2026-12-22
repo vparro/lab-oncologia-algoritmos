@@ -15,8 +15,8 @@ Erro absoluto ponderado: soma dos erros absolutos sobre a soma do observado.
 
 ## Onde está
 
-- [`core.py`: wape](../../projetos/artigo2_caixacinza/codigo/core.py#L264)
-- [`coorte.py`: wape](../../projetos/artigo1_coorte/coorte.py#L330)
+- [`core.py`: wape](../../projetos/artigo2_caixacinza/codigo/core.py#L265)
+- [`coorte.py`: wape](../../projetos/artigo1_coorte/coorte.py#L390)
 
 ## Validação
 

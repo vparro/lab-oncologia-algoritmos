@@ -15,8 +15,8 @@ Sistema linear de tempo discreto com estados de doença ativa por estadiamento, 
 
 ## Onde está
 
-- [`coorte.py`: impulso](../../projetos/artigo1_coorte/coorte.py#L72)
-- [`coorte.py`: simula](../../projetos/artigo1_coorte/coorte.py#L82)
+- [`coorte.py`: impulso](../../projetos/artigo1_coorte/coorte.py#L89)
+- [`coorte.py`: simula](../../projetos/artigo1_coorte/coorte.py#L99)
 
 ## Validação
 
